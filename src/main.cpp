@@ -12,6 +12,16 @@ const char* mqtt_server = "192.168.100.95";
 WiFiClient espClient;
 PubSubClient client(espClient);
 
+void callback(char* topic, byte* payload, unsigned int length) {
+  Serial.print("Message arrived [");
+  Serial.print(topic);
+  Serial.print("] ");
+  for (int i = 0; i < length; i++) {
+    Serial.print((char)payload[i]);
+  }
+  Serial.println();
+}
+
 // ESP32-C3 Test Code
 // This code will print to the Serial Monitor, connect to WiFi, and attempt to blink the onboard LED.
 
@@ -40,6 +50,7 @@ void setup() {
 
   // Configure MQTT Client
   client.setServer(mqtt_server, 1883);
+  client.setCallback(callback);
 
   // Check if LED_BUILTIN is defined by the board variant
   #ifdef LED_BUILTIN
@@ -63,9 +74,9 @@ void reconnect() {
     if (client.connect(clientId.c_str())) {
       Serial.println("connected");
       // Once connected, publish an announcement...
-      client.publish("outTopic", "hello world");
+      client.publish("matrix01", "hello world");
       // ... and subscribe
-      client.subscribe("inTopic");
+      client.subscribe("matrix01");
     } else {
       Serial.print("failed, rc=");
       Serial.print(client.state());
@@ -87,13 +98,13 @@ void loop() {
   // Publish a message
   char msg[50];
   snprintf(msg, 50, "RSSI: %ld dBm", WiFi.RSSI());
-  client.publish("esp32/rssi", msg);
+  client.publish("matrix01", msg);
 
   #ifdef LED_BUILTIN
     digitalWrite(LED_BUILTIN, HIGH); // Turn LED on (or off depending on logic)
-    delay(1000);                     // Wait for a second
+    delay(10000);                     // Wait for a second
     digitalWrite(LED_BUILTIN, LOW);  // Turn LED off (or on depending on logic)
-    delay(1000);                     // Wait for a second
+    delay(10000);                     // Wait for a second
   #else
     delay(2000);                     // Just wait if no LED
   #endif
